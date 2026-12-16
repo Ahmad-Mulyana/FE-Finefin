@@ -1,5 +1,5 @@
 // src/pages/Login.jsx
-import axiosInstance from "../Utils/axiosInstance";
+import axiosInstance from "../utils/axiosInstance";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 // ✅ IMPORT TOAST

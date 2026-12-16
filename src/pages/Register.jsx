@@ -1,13 +1,13 @@
 // src/pages/Register.jsx
-import axiosInstance from "../Utils/axiosInstance";
+import axiosInstance from "../utils/axiosInstance";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 // ✅ IMPORT TOAST
-import { toast } from 'react-toastify';
+import { toast } from "react-toastify";
 import RegisterImage from "../assets/images/login-register.jpg";
 
 const Register = () => {
-  const [username, setUsername] = useState(""); 
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -57,7 +57,7 @@ const Register = () => {
       if (response.status === 201 || response.data.success) {
         // ✅ TOAST SUKSES
         toast.success("Registrasi berhasil! Silakan login.");
-        
+
         setIsLoading(false);
         navigate("/login");
       }
@@ -65,9 +65,10 @@ const Register = () => {
       setIsLoading(false);
 
       // ✅ TOAST ERROR
-      const errorMessage = error.response?.data?.message || "Terjadi kesalahan saat registrasi.";
+      const errorMessage =
+        error.response?.data?.message || "Terjadi kesalahan saat registrasi.";
       toast.error(`Gagal Daftar: ${errorMessage}`);
-      
+
       console.error("Error Register:", error);
     }
   };
@@ -91,20 +92,28 @@ const Register = () => {
 
         {/* INPUT USERNAME */}
         <label className="form-control w-full gap-2">
-          <div className="label p-0"><span className="label-text text-xl font-medium text-black">Username</span></div>
-          <input 
+          <div className="label p-0">
+            <span className="label-text text-xl font-medium text-black">
+              Username
+            </span>
+          </div>
+          <input
             type="text"
             required
-            placeholder="Masukkan username" 
-            value={username} 
-            onChange={(e) => setUsername(e.target.value)} 
-            className="input input-bordered w-full rounded-full border-gray-300 h-14 text-lg text-black bg-white focus:border-black focus:ring-0" 
+            placeholder="Masukkan username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            className="input input-bordered w-full rounded-full border-gray-300 h-14 text-lg text-black bg-white focus:border-black focus:ring-0"
           />
         </label>
 
         {/* INPUT EMAIL */}
         <label className="form-control w-full gap-2">
-          <div className="label p-0"><span className="label-text text-xl font-medium text-black">Email</span></div>
+          <div className="label p-0">
+            <span className="label-text text-xl font-medium text-black">
+              Email
+            </span>
+          </div>
           <input
             type="email"
             required
@@ -117,7 +126,11 @@ const Register = () => {
 
         {/* INPUT PASSWORD */}
         <label className="form-control w-full gap-2">
-          <div className="label p-0"><span className="label-text text-xl font-medium text-black">Isi Kata Sandi Baru</span></div>
+          <div className="label p-0">
+            <span className="label-text text-xl font-medium text-black">
+              Isi Kata Sandi Baru
+            </span>
+          </div>
           <input
             type="password"
             required
@@ -130,7 +143,11 @@ const Register = () => {
 
         {/* INPUT KONFIRMASI PASSWORD */}
         <label className="form-control w-full gap-2">
-          <div className="label p-0"><span className="label-text text-xl font-medium text-black">Konfirmasi Kata Sandi</span></div>
+          <div className="label p-0">
+            <span className="label-text text-xl font-medium text-black">
+              Konfirmasi Kata Sandi
+            </span>
+          </div>
           <input
             type="password"
             required
@@ -155,7 +172,11 @@ const Register = () => {
             disabled={isLoading}
             className="btn grow rounded-full text-lg h-14 text-white bg-black hover:bg-neutral-800 disabled:bg-neutral-700 disabled:text-neutral-400 uppercase font-semibold"
           >
-            {isLoading ? <span className="loading loading-spinner text-neutral-400"></span> : "Daftar"}
+            {isLoading ? (
+              <span className="loading loading-spinner text-neutral-400"></span>
+            ) : (
+              "Daftar"
+            )}
           </button>
         </div>
       </div>

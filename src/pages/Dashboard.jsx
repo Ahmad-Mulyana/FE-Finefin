@@ -1,7 +1,7 @@
 // src/pages/Dashboard.jsx
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom"; 
-import axiosInstance from "../Utils/axiosInstance"; // 👇 Import Axios Instance kalian
+import { Link, useNavigate } from "react-router-dom";
+import axiosInstance from "../utils/axiosInstance"; // 👇 Import Axios Instance kalian
 import {
   ResponsiveContainer,
   BarChart,
@@ -20,53 +20,53 @@ import Hiburan from "../assets/images/keinginan.jpg";
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  
+
   // 👇 State untuk menyimpan data transaksi dari backend
   const [transactions, setTransactions] = useState([]);
   const [summary, setSummary] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const formatRupiah = (number) => {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-  }).format(number || 0);
-};
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      minimumFractionDigits: 0,
+    }).format(number || 0);
+  };
 
-const getCategoryIcon = (kategori) => {
-  switch (kategori) {
-    case "Makanan & Minuman":
-      return "🍱";
-    case "Transport":
-      return "🚗";
-    case "Belanja":
-      return "🛒";
-    case "Hiburan":
-      return "🎮";
-    case "Kesehatan":
-      return "💊";
-    case "Investasi":
-      return "📈";
-    case "Gaji":
-      return "💰";
-    default:
-      return "💳";
-  }
-};
+  const getCategoryIcon = (kategori) => {
+    switch (kategori) {
+      case "Makanan & Minuman":
+        return "🍱";
+      case "Transport":
+        return "🚗";
+      case "Belanja":
+        return "🛒";
+      case "Hiburan":
+        return "🎮";
+      case "Kesehatan":
+        return "💊";
+      case "Investasi":
+        return "📈";
+      case "Gaji":
+        return "💰";
+      default:
+        return "💳";
+    }
+  };
 
   // 👇 Ambil data saat halaman pertama kali dimuat
   useEffect(() => {
-  fetchTransactions();
-  fetchSummary();
-}, []);
+    fetchTransactions();
+    fetchSummary();
+  }, []);
 
   const fetchTransactions = async () => {
     try {
       // Pastikan endpoint ini sesuai dengan route BE (Sprint 6)
-      const response = await axiosInstance.get('/api/transaction');
+      const response = await axiosInstance.get("/api/transaction");
       // Asumsi backend mereturn response.data.data berupa array
-      setTransactions(response.data.data); 
+      setTransactions(response.data.data);
     } catch (error) {
       console.error("Gagal menarik riwayat transaksi:", error);
     } finally {
@@ -75,16 +75,16 @@ const getCategoryIcon = (kategori) => {
   };
 
   const fetchSummary = async () => {
-  try {
-    const response = await axiosInstance.get("/api/transaction/summary");
+    try {
+      const response = await axiosInstance.get("/api/transaction/summary");
 
-    console.log(response.data.data);
+      console.log(response.data.data);
 
-    setSummary(response.data.data);
-  } catch (error) {
-    console.error("Gagal mengambil ringkasan:", error);
-  }
-};
+      setSummary(response.data.data);
+    } catch (error) {
+      console.error("Gagal mengambil ringkasan:", error);
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -93,24 +93,15 @@ const getCategoryIcon = (kategori) => {
   };
 
   const percentage =
-  summary && summary.income > 0
-    ? Math.min(
-        Math.round((summary.expense / summary.income) * 100),
-        100
-      )
-    : 0;
+    summary && summary.income > 0
+      ? Math.min(Math.round((summary.expense / summary.income) * 100), 100)
+      : 0;
 
   const kebutuhan = (summary?.income || 0) * 0.5;
   const investasi = (summary?.income || 0) * 0.3;
   const hiburan = (summary?.income || 0) * 0.2;
 
-  const COLORS = [
-  "#111827",
-  "#374151",
-  "#6B7280",
-  "#9CA3AF",
-  "#D1D5DB",
-];
+  const COLORS = ["#111827", "#374151", "#6B7280", "#9CA3AF", "#D1D5DB"];
 
   return (
     <div className="min-h-screen w-full bg-base-100 text-neutral font-sans p-6 lg:p-12 flex flex-col gap-6">
@@ -253,8 +244,8 @@ const getCategoryIcon = (kategori) => {
               Grafik Pengeluaran
             </h2>
             <p className="text-gray-500">
-              Detail visualisasi grafik tren pengeluaran per kategori dan distribusi pengeluaran
-              cerdas Anda.
+              Detail visualisasi grafik tren pengeluaran per kategori dan
+              distribusi pengeluaran cerdas Anda.
             </p>
           </div>
 
@@ -267,19 +258,13 @@ const getCategoryIcon = (kategori) => {
               <div className="w-full h-48 bg-gray-50 rounded-xl flex items-end relative overflow-hidden p-2">
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={summary?.categories || []}>
-                    <XAxis
-                      dataKey="kategori"
-                      tick={{ fontSize: 12 }}
-                    />
+                    <XAxis dataKey="kategori" tick={{ fontSize: 12 }} />
 
                     <YAxis />
 
                     <Tooltip />
 
-                    <Bar
-                      dataKey="total"
-                      radius={[6, 6, 0, 0]}
-                    />
+                    <Bar dataKey="total" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
                 <div className="absolute bottom-2 right-4 text-xs font-semibold text-gray-400">
@@ -290,7 +275,9 @@ const getCategoryIcon = (kategori) => {
 
             {/* Grafik 2: Dompet Cerdas */}
             <div className="border border-gray-100 shadow-sm p-6 rounded-2xl bg-white flex flex-col gap-4">
-              <h3 className="text-lg font-bold text-black">Distribusi Pengeluaran</h3>
+              <h3 className="text-lg font-bold text-black">
+                Distribusi Pengeluaran
+              </h3>
               <ResponsiveContainer width="100%" height={220}>
                 <PieChart>
                   <Pie
@@ -301,10 +288,7 @@ const getCategoryIcon = (kategori) => {
                     label
                   >
                     {(summary?.categories || []).map((entry, index) => (
-                      <Cell
-                        key={index}
-                        fill={COLORS[index % COLORS.length]}
-                      />
+                      <Cell key={index} fill={COLORS[index % COLORS.length]} />
                     ))}
                   </Pie>
 
@@ -327,7 +311,7 @@ const getCategoryIcon = (kategori) => {
             </p>
           </div>
 
-         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto w-full">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto w-full">
             {summary?.categories?.length > 0 ? (
               summary.categories.map((category) => (
                 <div
@@ -418,7 +402,7 @@ const getCategoryIcon = (kategori) => {
                   Keinginan & Hiburan (20%)
                 </h4>
                 <p className="text-sm text-gray-400 mt-1">
-                  {formatRupiah(hiburan)} 
+                  {formatRupiah(hiburan)}
                 </p>
               </div>
             </div>
@@ -442,39 +426,40 @@ const getCategoryIcon = (kategori) => {
                 Belum ada transaksi.
               </p>
             ) : (
-            transactions.slice(0, 6).map((item) => (
-              <div
-                key={item._id}
-                className="flex flex-col items-center gap-2 text-center bg-gray-50/50 p-4 rounded-xl w-full"
-              >
-                <div className="avatar placeholder">
-                  <div className="bg-neutral text-neutral-content rounded-full w-14 h-14 shadow-sm text-xl flex items-center justify-center">
-                    {getCategoryIcon(item.kategori)}
+              transactions.slice(0, 6).map((item) => (
+                <div
+                  key={item._id}
+                  className="flex flex-col items-center gap-2 text-center bg-gray-50/50 p-4 rounded-xl w-full"
+                >
+                  <div className="avatar placeholder">
+                    <div className="bg-neutral text-neutral-content rounded-full w-14 h-14 shadow-sm text-xl flex items-center justify-center">
+                      {getCategoryIcon(item.kategori)}
+                    </div>
+                  </div>
+
+                  <div>
+                    <h4 className="font-bold text-black text-sm">
+                      {item.namaTransaksi}
+                    </h4>
+
+                    <span className="text-xs text-gray-400">
+                      {item.kategori}
+                    </span>
+
+                    <p
+                      className={`font-semibold text-sm mt-1 ${
+                        item.tipeTransaksi === "Pemasukan"
+                          ? "text-green-600"
+                          : "text-red-500"
+                      }`}
+                    >
+                      {item.tipeTransaksi === "Pemasukan" ? "+" : "-"}
+                      {formatRupiah(item.nominal)}
+                    </p>
                   </div>
                 </div>
-
-                <div>
-                  <h4 className="font-bold text-black text-sm">
-                    {item.namaTransaksi}
-                  </h4>
-
-                  <span className="text-xs text-gray-400">
-                    {item.kategori}
-                  </span>
-
-                  <p
-                    className={`font-semibold text-sm mt-1 ${
-                      item.tipeTransaksi === "Pemasukan"
-                        ? "text-green-600"
-                        : "text-red-500"
-                    }`}
-                  >
-                    {item.tipeTransaksi === "Pemasukan" ? "+" : "-"}
-                    {formatRupiah(item.nominal)}
-                  </p>
-                </div>
-              </div>
-            )))}
+              ))
+            )}
           </div>
         </div>
 
