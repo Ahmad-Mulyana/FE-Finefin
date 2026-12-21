@@ -1,7 +1,8 @@
 // src/pages/RoboAdvisor.jsx
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import axiosInstance from '../utils/axiosInstance';
+import { clearUserSession } from '../utils/auth';
 import {
   ResponsiveContainer,
   PieChart,
@@ -32,38 +33,32 @@ const RoboAdvisor = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('is_Onboarded');
+    clearUserSession();
     navigate('/login');
   };
 
   // Fetch API saat komponen di-mount
   useEffect(() => {
-    const fetchProjection = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        if (!token) {
-          navigate('/login');
-          return;
-        }
-
-        // Sesuaikan dengan base URL backend kamu (contoh: http://localhost:5000)
-        const response = await axios.get('http://localhost:5000/api/robo-advisor/projection', {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
-
-        setRoboData(response.data.data);
-        setLoading(false);
-      } catch (err) {
-        setError(err.response?.data?.message || 'Gagal memuat data Robo-Advisor.');
-        setLoading(false);
+  const fetchProjection = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        navigate('/login');
+        return;
       }
-    };
 
-    fetchProjection();
-  }, [navigate]);
+      const response = await axiosInstance.get('/api/robo-advisor/projection');
+      setRoboData(response.data.data);
+    } catch (err) {
+      if (err.response?.status === 401) return;
+      setError(err.response?.data?.message || 'Gagal memuat data Robo-Advisor.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchProjection();
+}, [navigate]);
 
   // Loading State UI
   if (loading) {
@@ -82,6 +77,17 @@ const RoboAdvisor = () => {
       </div>
     );
   }
+
+  // Empty State UI (mencegah crash jika data null/kosong)
+if (!roboData) {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-white">
+      <div className="text-center text-gray-500 font-medium">
+        Data Robo-Advisor belum tersedia.
+      </div>
+    </div>
+  );
+}
 
   // Penentuan warna dinamis berdasarkan status
   const isSurplus = roboData.status === 'Hijau';
@@ -230,7 +236,7 @@ const RoboAdvisor = () => {
         )}
 
         {/* ================= SECTION 3: GRAFIK MESIN WAKTU ================= */}
-        {isSurplus && roboData.projection.length > 0 && (
+        {isSurplus && roboData.projection?.length > 0 && (
           <div className="w-full flex flex-col gap-8 mt-4">
             <div className="text-center flex flex-col gap-2">
               <h2 className="text-3xl font-extrabold text-black">Grafik Simulasi Mesin Waktu</h2>

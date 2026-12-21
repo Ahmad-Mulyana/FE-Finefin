@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axiosInstance from "../utils/axiosInstance"; // 👇 Import Axios Instance kalian
+import { clearUserSession } from '../utils/auth';
 import {
   ResponsiveContainer,
   BarChart,
@@ -87,8 +88,7 @@ const Dashboard = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("is_Onboarded");
+    clearUserSession();
     navigate("/login");
   };
 
