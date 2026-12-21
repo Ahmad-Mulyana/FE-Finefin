@@ -32,20 +32,19 @@ const RoboAdvisor = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('is_Onboarded');
+    clearUserSession();
     navigate('/login');
   };
 
   // Fetch API saat komponen di-mount
   useEffect(() => {
-    const fetchProjection = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        if (!token) {
-          navigate('/login');
-          return;
-        }
+  const fetchProjection = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        navigate('/login');
+        return;
+      }
 
         const response = await axiosInstance.get('/api/robo-advisor/projection');
 
@@ -57,8 +56,8 @@ const RoboAdvisor = () => {
       }
     };
 
-    fetchProjection();
-  }, [navigate]);
+  fetchProjection();
+}, [navigate]);
 
   // Loading State UI
   if (loading) {
@@ -77,6 +76,17 @@ const RoboAdvisor = () => {
       </div>
     );
   }
+
+  // Empty State UI (mencegah crash jika data null/kosong)
+if (!roboData) {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-white">
+      <div className="text-center text-gray-500 font-medium">
+        Data Robo-Advisor belum tersedia.
+      </div>
+    </div>
+  );
+}
 
   // Penentuan warna dinamis berdasarkan status
   const isSurplus = roboData.status === 'Hijau';
@@ -225,7 +235,7 @@ const RoboAdvisor = () => {
         )}
 
         {/* ================= SECTION 3: GRAFIK MESIN WAKTU ================= */}
-        {isSurplus && roboData.projection.length > 0 && (
+        {isSurplus && roboData.projection?.length > 0 && (
           <div className="w-full flex flex-col gap-8 mt-4">
             <div className="text-center flex flex-col gap-2">
               <h2 className="text-3xl font-extrabold text-black">Grafik Simulasi Mesin Waktu</h2>

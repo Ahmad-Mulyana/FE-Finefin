@@ -2,6 +2,7 @@
 import axiosInstance from "../utils/axiosInstance";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { clearUserSession } from '../utils/auth';
 // ✅ IMPORT TOAST
 import { toast } from "react-toastify";
 import LoginImage from "../assets/images/login-register.jpg";
@@ -47,6 +48,7 @@ const Login = () => {
       });
 
       if (response.status === 200 || response.data.success) {
+        clearUserSession();
         if (response.data.token) {
           localStorage.setItem("token", response.data.token);
         }
