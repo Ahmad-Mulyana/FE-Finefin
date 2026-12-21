@@ -1,7 +1,7 @@
 // src/pages/RoboAdvisor.jsx
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import axiosInstance from '../utils/axiosInstance';
 import {
   ResponsiveContainer,
   PieChart,
@@ -47,12 +47,7 @@ const RoboAdvisor = () => {
           return;
         }
 
-        // Sesuaikan dengan base URL backend kamu (contoh: http://localhost:5000)
-        const response = await axios.get('http://localhost:5000/api/robo-advisor/projection', {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        });
+        const response = await axiosInstance.get('/api/robo-advisor/projection');
 
         setRoboData(response.data.data);
         setLoading(false);
