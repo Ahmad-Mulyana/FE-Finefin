@@ -2,7 +2,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axiosInstance from '../utils/axiosInstance';
-import { clearUserSession } from '../utils/auth';
 import {
   ResponsiveContainer,
   PieChart,
@@ -47,15 +46,15 @@ const RoboAdvisor = () => {
         return;
       }
 
-      const response = await axiosInstance.get('/api/robo-advisor/projection');
-      setRoboData(response.data.data);
-    } catch (err) {
-      if (err.response?.status === 401) return;
-      setError(err.response?.data?.message || 'Gagal memuat data Robo-Advisor.');
-    } finally {
-      setLoading(false);
-    }
-  };
+        const response = await axiosInstance.get('/api/robo-advisor/projection');
+
+        setRoboData(response.data.data);
+        setLoading(false);
+      } catch (err) {
+        setError(err.response?.data?.message || 'Gagal memuat data Robo-Advisor.');
+        setLoading(false);
+      }
+    };
 
   fetchProjection();
 }, [navigate]);

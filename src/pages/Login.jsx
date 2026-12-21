@@ -71,7 +71,9 @@ const Login = () => {
       // ✅ TOAST ERROR
       const errorMessage =
         error.response?.data?.message ||
-        "Akun tidak ditemukan atau salah password!";
+        (error.response
+          ? "Terjadi kesalahan pada server. Silakan coba lagi."
+          : "Tidak dapat terhubung ke server. Periksa koneksi dan coba lagi.");
       toast.error(`Gagal Login: ${errorMessage}`);
 
       console.error("Error Login:", error);

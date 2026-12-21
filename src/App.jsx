@@ -54,6 +54,7 @@ function App() {
         />
 
         {/* Jalur Robo Advisor */}
+        <Route path="/robo-advisor" element={<Navigate to="/robo-adviser" replace />} />
         <Route
           path="/robo-adviser"
           element={
