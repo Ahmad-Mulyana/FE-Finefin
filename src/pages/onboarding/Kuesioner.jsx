@@ -1,9 +1,8 @@
-// src/pages/Kuesioner.jsx
-import React, { useState, useEffect } from "react";
+// src/pages/onboarding/Kuesioner.jsx
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-// ✅ IMPORT TOAST
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+// ✅ IMPORT TOAST (ToastContainer global sudah dipasang di src/main.jsx)
+import { toast } from "react-toastify";
 
 import StepIncome from "./components/StepIncome";
 import StepPayday from "./components/StepPayday";
@@ -13,6 +12,8 @@ import StepTarget from "./components/StepTarget";
 import StepDream from "./components/StepDream";
 import StepRisk from "./components/StepRisk";
 import axiosInstance from "../../utils/axiosInstance";
+
+const TOTAL_STEPS = 7;
 
 const Kuesioner = () => {
   const [currentStep, setCurrentStep] = useState(1);
@@ -76,7 +77,7 @@ const Kuesioner = () => {
   const handleNext = (e) => {
     e.preventDefault();
 
-    if (currentStep < 7) {
+    if (currentStep < TOTAL_STEPS) {
       setCurrentStep((prev) => prev + 1);
     } else {
       setIsLoading(true);
@@ -125,7 +126,7 @@ const Kuesioner = () => {
           setTimeout(() => navigate("/dashboard"), 2000);
         })
         .catch((error) => {
-          // ✅ GANTI   JADI TOAST ERROR
+          // ✅ GANTI ALERT JADI TOAST ERROR
           const errorMessage =
             error.response?.data?.message || "Gagal menyimpan kuesioner.";
           toast.error(`Error: ${errorMessage}`);
@@ -140,26 +141,59 @@ const Kuesioner = () => {
     if (currentStep > 1) setCurrentStep((prev) => prev - 1);
   };
 
-  return (
-    <div className="flex h-screen w-full bg-white overflow-hidden">
-      {/* ✅ TAMBAHKAN TOAST CONTAINER */}
-      <ToastContainer position="top-right" autoClose={3000} />
+  const progressPercent = Math.round((currentStep / TOTAL_STEPS) * 100);
 
-      {/* ... (Isi Panel Kiri dan Kanan tetap sama) ... */}
-      <div className="w-1/2 h-full flex flex-col justify-center px-16 lg:px-32 xl:px-40 gap-4 bg-white select-none">
-        <h1 className="text-6xl font-extrabold text-black tracking-tight">
-          Isi Kuisioner
-        </h1>
-        <p className="text-xl font-medium text-gray-500">
-          Tentukan jawaban sesuai pengalaman Anda.
-        </p>
+  return (
+    <div className="min-h-screen w-full bg-white text-black flex flex-col md:flex-row md:h-screen md:overflow-hidden">
+      {/* PANEL KIRI / HEADER MOBILE */}
+      <div className="w-full md:w-5/12 lg:w-1/2 shrink-0 flex flex-col justify-center gap-4 px-6 pt-8 pb-5 sm:px-10 md:px-10 lg:px-20 xl:px-28 border-b border-gray-100 md:border-b-0 md:border-r bg-white select-none">
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-black uppercase tracking-tight text-gray-400">
+            FineFin
+          </span>
+          <h1 className="text-3xl sm:text-4xl lg:text-6xl font-extrabold text-black tracking-tight">
+            Isi Kuesioner
+          </h1>
+          <p className="text-sm sm:text-base lg:text-xl font-medium text-gray-500">
+            Tentukan jawaban sesuai pengalaman Anda.
+          </p>
+        </div>
+
+        {/* INDIKATOR PROGRES LANGKAH */}
+        <div className="w-full max-w-sm flex flex-col gap-2 pt-2">
+          <div className="flex items-center justify-between text-xs sm:text-sm font-semibold">
+            <span className="text-black">
+              Langkah {currentStep} dari {TOTAL_STEPS}
+            </span>
+            <span className="text-gray-400 tabular-nums">
+              {progressPercent}%
+            </span>
+          </div>
+          <div
+            role="progressbar"
+            aria-label="Progres pengisian kuesioner"
+            aria-valuenow={currentStep}
+            aria-valuemin={1}
+            aria-valuemax={TOTAL_STEPS}
+            className="h-2 w-full rounded-full bg-gray-100 overflow-hidden"
+          >
+            <div
+              className="h-full rounded-full bg-black transition-all duration-300 ease-out"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+        </div>
       </div>
 
-      <div className="w-1/2 h-full bg-white flex flex-col">
-        <form onSubmit={handleNext} className="w-full h-full flex flex-col">
-          <div className="flex-grow overflow-y-auto px-16 lg:px-24 xl:px-32 pt-12 pb-6">
+      {/* PANEL KANAN: KONTEN STEP & TOMBOL NAVIGASI */}
+      <div className="w-full md:w-7/12 lg:w-1/2 flex-1 md:h-full bg-white flex flex-col min-h-0">
+        <form
+          onSubmit={handleNext}
+          className="w-full flex-1 flex flex-col min-h-0"
+        >
+          <div className="flex-1 md:overflow-y-auto px-6 sm:px-10 md:px-10 lg:px-16 xl:px-24 pt-8 pb-8">
             {/* Step components (1-7) tetap sama */}
-            <div className="min-h-full flex flex-col justify-center gap-8">
+            <div className="max-w-xl w-full mx-auto min-h-full flex flex-col justify-center gap-8">
               {currentStep === 1 && (
                 <StepIncome
                   formData={formData}
@@ -209,28 +243,35 @@ const Kuesioner = () => {
             </div>
           </div>
 
-          <div className="shrink-0 flex flex-row gap-5 px-16 lg:px-24 xl:px-32 py-6 border-t border-gray-100 bg-white z-20 w-full">
-            {currentStep > 1 && (
+          <div className="shrink-0 sticky bottom-0 md:static border-t border-gray-100 bg-white/95 backdrop-blur-xs px-6 sm:px-10 md:px-10 lg:px-16 xl:px-24 py-4 sm:py-5 z-20">
+            <div className="max-w-xl w-full mx-auto flex flex-col-reverse sm:flex-row gap-3">
+              {currentStep > 1 && (
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  disabled={isLoading}
+                  className="btn shadow-none flex-1 rounded-full h-12 sm:h-14 border border-black bg-white text-black hover:bg-gray-100 disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-400 text-sm sm:text-base font-semibold"
+                >
+                  Kembali
+                </button>
+              )}
               <button
-                type="button"
-                onClick={handleBack}
+                type="submit"
                 disabled={isLoading}
-                className="btn flex-grow rounded-md text-lg h-14 text-black border-gray-300 bg-white hover:bg-gray-100 font-semibold"
+                className="btn shadow-none flex-1 rounded-full h-12 sm:h-14 border-none bg-black text-white hover:bg-neutral-800 disabled:bg-neutral-700 disabled:text-neutral-300 text-sm sm:text-base font-semibold uppercase tracking-wide"
               >
-                Kembali
+                {isLoading ? (
+                  <span className="inline-flex items-center gap-2">
+                    <span className="loading loading-spinner loading-sm" />
+                    Mengirim...
+                  </span>
+                ) : currentStep === TOTAL_STEPS ? (
+                  "Kirim Kuesioner"
+                ) : (
+                  "Lanjut"
+                )}
               </button>
-            )}
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="btn flex-grow rounded-md text-lg h-14 text-white bg-black hover:bg-neutral-800 font-semibold uppercase tracking-wide"
-            >
-              {isLoading
-                ? "Mengirim..."
-                : currentStep === 7
-                  ? "Kirim Kuesioner"
-                  : "Lanjut"}
-            </button>
+            </div>
           </div>
         </form>
       </div>
